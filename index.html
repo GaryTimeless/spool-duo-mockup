@@ -1,208 +1,77 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spool · Entwurf für iPhone Duo</title>
-<meta name="robots" content="noindex">
-<style>
-:root { color-scheme:light dark; font:16px/1.5 system-ui,sans-serif; }
-body { margin:0; color:CanvasText; background:Canvas; }
-main { box-sizing:border-box; max-width:790px; margin:auto; padding:max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
-h1 { margin:0; font-size:clamp(20px,4.7vw,34px); letter-spacing:-.035em; }
-.subtitle { margin:0 0 12px; color:GrayText; font-size:14px; }
-.pose-controls { display:flex; flex-wrap:wrap; gap:7px; }
-.btn,.auto { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 10px; border:1px solid color-mix(in srgb,CanvasText 23%,Canvas); border-radius:11px; color:CanvasText; background:Canvas; font:inherit; font-size:14px; }
-.btn[aria-pressed=true] { color:Canvas; background:CanvasText; }
-.auto input { margin:0; }
-[role=status],.viewport { font-size:13px; color:GrayText; }
-.viewport { font-variant-numeric:tabular-nums; }
-.viz-dotted-background { background-image:radial-gradient(color-mix(in srgb,CanvasText 17%,transparent) 1px, transparent 1px); background-size:14px 14px; }
-i[data-lucide] { font-style:normal; font-size:18px; }
-i[data-lucide=pause]::before { content:"Ⅱ"; }
-i[data-lucide=play]::before { content:"▶"; }
-i[data-lucide=skip-back]::before { content:"⏮"; }
-i[data-lucide=skip-forward]::before { content:"⏭"; }
-@media(max-height:520px) and (orientation:landscape) {
-  #spool-pose-study .pose-stage { padding-block:8px; }
-  #spool-pose-study [data-pose="closed-landscape"] .duo-art { max-width:128px; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#19161f">
+  <meta name="robots" content="noindex">
+  <title>Spool · Duo-Player</title>
+  <link rel="stylesheet" href="player.css">
+  <script defer src="player.js"></script>
 </head>
-<body><main>
-<h1>Spool · Entwurf für iPhone Duo</h1>
-<p class="subtitle">Wiedergabe mit Testdaten. Automatisch folgt der Browserfläche.</p>
-<div id="spool-pose-study">
-  <div class="pose-controls viz-controls" aria-label="Gerätehaltung">
-    <button class="btn" type="button" data-action="fold" aria-pressed="false">Aufklappen</button>
-    <button class="btn" type="button" data-action="rotate" aria-pressed="false">Quer drehen</button>
-    <label class="auto"><input type="checkbox" data-auto> Automatisch</label>
-    <span class="text-muted" role="status">Geschlossen · Hochformat</span>
-  <output class="viewport" aria-label="Browserfläche"></output>
-  </div>
-  <div class="pose-stage viz-dotted-background">
-    <section class="duo-device" data-pose="closed-portrait" aria-label="Spool Player">
-      <header class="duo-header"><span>Spool</span><span class="duo-muted">Wiedergabe</span></header>
-      <div class="duo-content">
-        <section class="duo-current" aria-label="Aktueller Titel">
-          <div class="duo-art" role="img" aria-label="Illustratives Albumcover"><span>NACHT<br>FAHRT</span></div>
-          <div class="duo-player">
-            <div class="duo-meta"><h2>Nachtfahrt</h2><p>Studio Nord</p></div>
-            <div class="duo-position"><progress value="78" max="222" aria-label="Wiedergabeposition"></progress><span>1:18</span><span>3:42</span></div>
-            <div class="duo-transport">
-              <button type="button" data-action="previous" aria-label="Vorheriger Titel"><i data-lucide="skip-back" aria-hidden="true"></i></button>
-              <button type="button" class="duo-play" data-action="play" aria-label="Pause"><i data-lucide="pause" aria-hidden="true"></i></button>
-              <button type="button" data-action="next" aria-label="Nächster Titel"><i data-lucide="skip-forward" aria-hidden="true"></i></button>
-            </div>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.7a.8.8 0 0 0-1.2.7v13.2a.8.8 0 0 0 1.2.7l11-6.6a.8.8 0 0 0 0-1.4z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="previous" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5a1 1 0 0 1 1 1v5l11-6a1 1 0 0 1 1.5.9v12.2a1 1 0 0 1-1.5.9L6 13v5a1 1 0 0 1-2 0V6a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path fill="currentColor" d="M19 5a1 1 0 0 0-1 1v5L7 5a1 1 0 0 0-1.5.9v12.2a1 1 0 0 0 1.5.9l11-6v5a1 1 0 0 0 2 0V6a1 1 0 0 0-1-1z"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M20.8 8.6c0 3.2-4.1 6.7-8.8 10.1-4.7-3.4-8.8-6.9-8.8-10.1a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z" stroke="currentColor" stroke-width="1.7" fill="inherit" stroke-linejoin="round"/></symbol>
+    <symbol id="queue" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h8M4 6h.1M4 12h.1M4 18h.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h3m5 0h8M4 17h8m5 0h3M8 4v6m8 4v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </svg>
+  <div class="shell">
+    <header class="topbar">
+      <div class="wordmark"><span class="reel" aria-hidden="true"></span>Spool</div>
+      <span class="demo-label">Player-Demo</span>
+      <details class="settings">
+        <summary class="icon-button" aria-label="Ansicht einstellen"><svg aria-hidden="true"><use href="#sliders"/></svg></summary>
+        <div class="settings-panel">
+          <label for="view">Ansicht</label>
+          <select id="view">
+            <option value="auto">Automatisch</option>
+            <option value="compact-portrait">Außen · Hochformat</option>
+            <option value="compact-landscape">Außen · Querformat</option>
+            <option value="open-portrait">Innen · Hochformat</option>
+            <option value="open-landscape">Innen · Querformat</option>
+            <option value="half-open">Halb aufgeklappt</option>
+          </select>
+          <output id="viewport" for="view"></output>
+        </div>
+      </details>
+    </header>
+    <main class="layout" data-layout="compact-portrait">
+      <figure class="cover">
+        <img id="cover" src="assets/nachtfahrt.jpg" width="760" height="760" alt="">
+        <figcaption class="cover-caption"><span id="album">Polarlichter</span></figcaption>
+      </figure>
+      <section class="player" aria-label="Wiedergabe">
+        <div class="track">
+          <div class="track-text">
+            <h1 id="title" aria-live="polite">Nachtfahrt</h1>
+            <p id="artist">Studio Nord</p>
           </div>
-        </section>
-        <section class="duo-next" aria-label="Warteschlange">
-          <h3>Als Nächstes</h3>
-          <ol></ol>
-        </section>
-      </div>
-    </section>
+          <button type="button" class="icon-button favorite" aria-label="Gefällt mir" aria-pressed="false" id="favorite"><svg aria-hidden="true"><use href="#heart"/></svg></button>
+        </div>
+        <div class="timeline">
+          <input type="range" id="seek" min="0" max="222" value="78" aria-label="Wiedergabeposition">
+          <div class="times"><span id="elapsed">1:18</span><span id="duration">3:42</span></div>
+        </div>
+        <div class="transport">
+          <button type="button" class="icon-button" id="back" aria-label="Vorheriger Titel"><svg aria-hidden="true"><use href="#previous"/></svg></button>
+          <button type="button" class="icon-button play" id="toggle" aria-label="Abspielen"><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <button type="button" class="icon-button" id="next-track" aria-label="Nächster Titel"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+        <button type="button" class="queue-toggle" id="show-queue" aria-controls="context" aria-expanded="false"><svg aria-hidden="true"><use href="#queue"/></svg><span>Als Nächstes</span><span id="upcoming"></span></button>
+      </section>
+      <aside class="context" id="context" aria-label="Warteschlange und Songtext">
+        <div class="switcher" aria-label="Zusatzansicht">
+          <button type="button" aria-pressed="true" data-panel="queue">Als Nächstes</button>
+          <button type="button" aria-pressed="false" data-panel="lyrics">Songtext</button>
+        </div>
+        <ol class="queue" id="track-list"></ol>
+        <div class="lyrics" id="lyrics" hidden></div>
+      </aside>
+    </main>
   </div>
-</div>
-<style>
-#spool-pose-study { display:grid; gap:12px; }
-#spool-pose-study .pose-controls { align-items:center; }
-#spool-pose-study .pose-stage { display:grid; place-items:center; padding:16px 8px; }
-#spool-pose-study .duo-device {
-  --surface:light-dark(#fff9f0,#1d1b20);
-  --ink:light-dark(#241b29,#fff5e8);
-  --muted:light-dark(#655665,#c4b8c2);
-  --line:light-dark(#ddd1db,#49414b);
-  --accent:light-dark(#592b5c,#f4c0ed);
-  --on-accent:light-dark(#fff,#331a37);
-  --cover-a:#3b255c; --cover-b:#f28350;
-  box-sizing:border-box; width:min(100%,310px); padding:15px;
-  border:3px solid var(--ink); border-radius:28px; background:var(--surface);
-  color:var(--ink); font:14px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-}
-#spool-pose-study .duo-header { display:flex; justify-content:space-between; gap:10px; padding:0 2px 12px; font-weight:650; }
-#spool-pose-study .duo-muted, #spool-pose-study .duo-meta p { color:var(--muted); font-weight:400; }
-#spool-pose-study .duo-content, #spool-pose-study .duo-current, #spool-pose-study .duo-player { display:grid; gap:12px; min-width:0; }
-#spool-pose-study .duo-art {
-  aspect-ratio:1; min-width:0; width:100%; align-self:start; box-sizing:border-box;
-  display:flex; align-items:flex-end; padding:10%; border-radius:13px;
-  color:#fff9ed; background:
-  repeating-radial-gradient(ellipse at 70% 32%, transparent 0 11%, #ffe1ad33 12% 13%, transparent 14% 20%),
-  radial-gradient(circle at 70% 29%,var(--cover-b),transparent 40%),var(--cover-a);
-  font-size:clamp(12px,4cqw,26px); font-weight:750; line-height:1; letter-spacing:.06em; overflow-wrap:anywhere;
-}
-#spool-pose-study .duo-current { container-type:inline-size; }
-#spool-pose-study .duo-meta h2 { color:var(--ink); font-size:19px; line-height:1.1; font-weight:700; margin:0 0 4px; overflow-wrap:anywhere; }
-#spool-pose-study .duo-meta p { margin:0; }
-#spool-pose-study .duo-position { display:grid; grid-template-columns:1fr 1fr; gap:2px; color:var(--muted); font-size:11px; }
-#spool-pose-study .duo-position span:last-child { text-align:right; }
-#spool-pose-study progress { width:100%; height:7px; grid-column:1/-1; accent-color:var(--accent); }
-#spool-pose-study .duo-transport { display:flex; justify-content:center; gap:6px; }
-#spool-pose-study .duo-transport button { display:grid; place-items:center; border:0; border-radius:99px; width:44px; height:44px; flex:none; background:transparent; color:var(--ink); }
-#spool-pose-study .duo-transport button.duo-play { color:var(--on-accent); background:var(--accent); }
-#spool-pose-study .duo-next { min-width:0; border-top:1px solid var(--line); padding-top:10px; }
-#spool-pose-study .duo-next h3 { margin:0 0 3px; color:var(--ink); font-size:14px; font-weight:650; }
-#spool-pose-study .duo-next ol { list-style:none; padding:0; margin:0; }
-#spool-pose-study .duo-next li { min-width:0; padding:7px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
-#spool-pose-study .duo-next li:last-child { border-bottom:0; }
-#spool-pose-study .duo-next small { display:block; font-size:11px; color:var(--muted); }
-#spool-pose-study [data-pose^="closed"] .duo-next li:nth-child(n+2) { display:none; }
-#spool-pose-study [data-pose="closed-landscape"] { width:min(100%,440px); }
-#spool-pose-study [data-pose="open-portrait"] { width:min(100%,395px); }
-#spool-pose-study [data-pose="open-landscape"] { width:min(100%,620px); }
-#spool-pose-study [data-pose$="landscape"] .duo-current,
-#spool-pose-study [data-pose="open-portrait"] .duo-current { grid-template-columns:minmax(0,40%) minmax(0,1fr); align-items:center; }
-#spool-pose-study [data-pose="open-landscape"] .duo-content { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:18px; }
-#spool-pose-study [data-pose="open-landscape"] .duo-current { grid-template-columns:minmax(0,1fr); align-content:start; }
-#spool-pose-study [data-pose="open-landscape"] .duo-next { border-top:0; border-left:1px solid var(--line); padding:0 0 0 16px; }
-@media (max-width:400px) {
-  #spool-pose-study [data-pose="open-landscape"] .duo-content { gap:8px; }
-  #spool-pose-study [data-pose="open-landscape"] .duo-next { padding-left:8px; }
-  #spool-pose-study .duo-transport { gap:0; }
-}
-</style>
-<script>
-(() => {
-  const root = document.getElementById("spool-pose-study");
-  const device = root.querySelector(".duo-device");
-  const button = action => root.querySelector('[data-action="' + action + '"]');
-  const tracks = [
-    { title:"Nachtfahrt", artist:"Studio Nord", duration:222, art:"NACHT FAHRT", colors:["#3b255c","#f28350"] },
-    { title:"Blaue Stunde", artist:"Mira Feld", duration:198, art:"BLAUE STUNDE", colors:["#123959","#279ab5"] },
-    { title:"Fensterlicht", artist:"Linien", duration:248, art:"FENSTER LICHT", colors:["#3c432b","#9fa958"] },
-    { title:"Vor dem Morgen", artist:"Studio Nord", duration:214, art:"VOR DEM MORGEN", colors:["#613051","#c9889d"] }
-  ];
-  let open = false, landscape = false, playing = true, index = 0, position = 78;
-  const auto = root.querySelector("[data-auto]");
-  const viewport = root.querySelector(".viewport");
-  auto.checked = matchMedia("(pointer: coarse)").matches;
-  function detectPose() {
-    const { innerWidth: width, innerHeight: height } = window;
-    viewport.value = width + " × " + height + " CSS-Pixel";
-    if (auto.checked) {
-      open = Math.min(width, height) >= 540;
-      landscape = width > height;
-      renderPose();
-    }
-  }
-  auto.addEventListener("change", detectPose);
-  window.addEventListener("resize", detectPose);
-  const time = seconds => Math.floor(seconds/60) + ":" + String(seconds % 60).padStart(2,"0");
-  function renderPose() {
-    device.dataset.pose = (open ? "open" : "closed") + "-" + (landscape ? "landscape" : "portrait");
-    button("fold").textContent = open ? "Zuklappen" : "Aufklappen";
-    button("fold").setAttribute("aria-pressed", String(open));
-    button("rotate").textContent = landscape ? "Hoch drehen" : "Quer drehen";
-    button("rotate").setAttribute("aria-pressed", String(landscape));
-    root.querySelector("[role=status]").textContent = (open ? "Offen" : "Geschlossen") + " · " + (landscape ? "Querformat" : "Hochformat");
-  }
-  function renderTrack() {
-    const track = tracks[index];
-    root.querySelector(".duo-meta h2").textContent = track.title;
-    root.querySelector(".duo-meta p").textContent = track.artist;
-    const art = root.querySelector(".duo-art");
-    art.querySelector("span").textContent = track.art;
-    art.style.setProperty("--cover-a", track.colors[0]);
-    art.style.setProperty("--cover-b", track.colors[1]);
-    art.setAttribute("aria-label", "Illustratives Cover zu " + track.title);
-    const progress = root.querySelector("progress");
-    progress.max = track.duration;
-    progress.value = position;
-    const values = root.querySelectorAll(".duo-position span");
-    values[0].textContent = time(position);
-    values[1].textContent = time(track.duration);
-    const queue = root.querySelector(".duo-next ol");
-    queue.replaceChildren();
-    for (let offset=1; offset<tracks.length; offset++) {
-      const item = tracks[(index + offset) % tracks.length];
-      const row = document.createElement("li");
-      const artist = document.createElement("small");
-      row.textContent = item.title;
-      artist.textContent = item.artist;
-      row.append(artist);
-      queue.append(row);
-    }
-    const play = button("play");
-    play.setAttribute("aria-label", playing ? "Pause" : "Abspielen");
-    const icon = document.createElement("i");
-    icon.dataset.lucide = playing ? "pause" : "play";
-    icon.setAttribute("aria-hidden", "true");
-    play.replaceChildren(icon);
-
-  }
-  button("fold").addEventListener("click", () => { auto.checked = false; open = !open; renderPose(); });
-  button("rotate").addEventListener("click", () => { auto.checked = false; landscape = !landscape; renderPose(); });
-  button("play").addEventListener("click", () => { playing = !playing; renderTrack(); });
-  function skip(delta) {
-    index = (index + delta + tracks.length) % tracks.length;
-    position = 0;
-    renderTrack();
-  }
-  button("next").addEventListener("click", () => skip(1));
-  button("previous").addEventListener("click", () => skip(-1));
-  renderPose();
-  detectPose();
-  renderTrack();
-})();
-</script>
-</main></body>
+</body>
+</html>
